@@ -49,7 +49,7 @@ Claim due hold IDs in bounded batches with FOR UPDATE SKIP LOCKED, but re-check 
 
 ## Integrity constraints to implement
 
-- Unique (venue_id, seat_code) on seats.
+- Unique (venue_id, seat_id) on seats.
 - Unique (event_id, seat_id) on event_seats.
 - Unique (event_seat_id) on seat_allocations, with FK to event_seats.
 - CHECK constraints coupling allocation state with required ownership/expiry columns.
