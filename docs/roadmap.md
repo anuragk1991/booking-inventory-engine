@@ -2,6 +2,7 @@
 
 ## M0 — Architecture and invariants
 - [x] Repository bootstrap and Laravel/PHP/PostgreSQL decision
+- [ ] Threat model and deployment/security review
 - [x] Inventory integrity and concurrency contract
 
 ## M1 — Executable Laravel foundation
