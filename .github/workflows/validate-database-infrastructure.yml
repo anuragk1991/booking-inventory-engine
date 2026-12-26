@@ -1,0 +1,27 @@
+name: Validate database and local infrastructure
+
+on:
+  pull_request:
+    paths:
+      - "docker-compose.yml"
+      - "database/migrations/**/*.php"
+      - ".github/workflows/validate-database-infrastructure.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docker-compose.yml"
+      - "database/migrations/**/*.php"
+      - ".github/workflows/validate-database-infrastructure.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose model
+        run: docker compose -f docker-compose.yml config --quiet
+      - name: Check migration PHP syntax
+        run: php -l database/migrations/2026_12_25_000001_create_event_seat_inventory_tables.php
