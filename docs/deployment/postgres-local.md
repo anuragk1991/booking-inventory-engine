@@ -13,12 +13,15 @@ Next transition contract: a hold operation must update an available row with a c
 
 The migration intentionally does not create booking rows or enforce a booking foreign key yet; those arrive with the booking lifecycle migration. Application code must not write state outside the inventory transition service.
 
-Start local PostgreSQL:
+Set a disposable local database password in the shell before starting PostgreSQL:
 
+    export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
     docker compose up -d postgres
     docker compose ps
 
-PostgreSQL is exposed on localhost:5433 to avoid colliding with the event platform database. The committed password is a disposable local-only placeholder. Never reuse it outside local development.
+Compose refuses to start if POSTGRES_PASSWORD is missing. Keep credentials in the local environment or an ignored .env file; never commit .env files. GitHub Actions supplies a throwaway validation-only value for configuration parsing.
+
+PostgreSQL is exposed on localhost:5433 to avoid colliding with the event platform database. Do not reuse local credentials outside development.
 
 This is a local single-instance database, not staging or production. The named volume is not a backup. No restore drill or RPO/RTO is claimed.
 
