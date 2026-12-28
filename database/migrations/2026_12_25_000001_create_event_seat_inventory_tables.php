@@ -58,6 +58,7 @@ return new class extends Migration
 
         DB::statement("ALTER TABLE event_seat_inventory ADD CONSTRAINT event_seat_inventory_state_check CHECK ((state = 'available' AND hold_id IS NULL AND hold_expires_at IS NULL AND booking_id IS NULL) OR (state = 'held' AND hold_id IS NOT NULL AND hold_expires_at IS NOT NULL AND booking_id IS NULL) OR (state = 'booked' AND hold_id IS NULL AND hold_expires_at IS NULL AND booking_id IS NOT NULL))");
         DB::statement("ALTER TABLE event_seat_inventory ADD CONSTRAINT event_seat_inventory_state_value_check CHECK (state IN ('available', 'held', 'booked'))");
+        DB::statement("ALTER TABLE event_seat_inventory ADD CONSTRAINT event_seat_inventory_version_check CHECK (version >= 0)");
         DB::statement("CREATE INDEX event_seat_inventory_expired_holds_index ON event_seat_inventory (hold_expires_at, id) WHERE state = 'held'");
     }
 
