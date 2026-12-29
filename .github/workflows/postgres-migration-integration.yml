@@ -1,0 +1,65 @@
+name: PostgreSQL migration integration
+
+on:
+  pull_request:
+    paths:
+      - "database/migrations/**/*.php"
+      - ".github/workflows/postgres-migration-integration.yml"
+  push:
+    branches: [main]
+    paths:
+      - "database/migrations/**/*.php"
+      - ".github/workflows/postgres-migration-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  migration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_DB: booking_test
+          POSTGRES_USER: booking_app
+          POSTGRES_PASSWORD: ci-only-validation-value
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U booking_app -d booking_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          tools: composer:v2
+      - name: Create temporary Laravel 13 migration harness
+        run: composer create-project --prefer-dist --no-interaction "laravel/laravel:^13.0" /tmp/laravel-app
+      - name: Copy project migration into harness
+        run: cp database/migrations/2026_12_25_000001_create_event_seat_inventory_tables.php /tmp/laravel-app/database/migrations/
+      - name: Execute migration against PostgreSQL 18
+        working-directory: /tmp/laravel-app
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: booking_test
+          DB_USERNAME: booking_app
+          DB_PASSWORD: ci-only-validation-value
+        run: php artisan migrate --force
+      - name: Verify rollback against PostgreSQL 18
+        working-directory: /tmp/laravel-app
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: booking_test
+          DB_USERNAME: booking_app
+          DB_PASSWORD: ci-only-validation-value
+        run: php artisan migrate:rollback --step=1 --force
