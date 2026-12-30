@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "database/migrations/**/*.php"
+      - "database/tests/**/*.sql"
       - ".github/workflows/postgres-migration-integration.yml"
   push:
     branches: [main]
     paths:
       - "database/migrations/**/*.php"
+      - "database/tests/**/*.sql"
       - ".github/workflows/postgres-migration-integration.yml"
 
 permissions:
@@ -53,6 +55,10 @@ jobs:
           DB_USERNAME: booking_app
           DB_PASSWORD: ci-only-validation-value
         run: php artisan migrate --force
+      - name: Assert inventory database constraints
+        env:
+          PGPASSWORD: ci-only-validation-value
+        run: psql -h 127.0.0.1 -U booking_app -d booking_test -v ON_ERROR_STOP=1 -f database/tests/inventory-constraints.sql
       - name: Verify rollback against PostgreSQL 18
         working-directory: /tmp/laravel-app
         env:
